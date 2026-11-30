@@ -16,6 +16,14 @@
 - **Zero JavaScript by default.** Static HTML, with scripts only for the shader and the game.
 - **Accessible.** WCAG 2.2 AA, checked with axe in CI, and `prefers-reduced-motion` respected.
 
+## Projects
+
+Live projects you can open from the site:
+
+- **[Stramin](https://stramin.mmaxlab.com)**: a training dashboard for triathletes. [Repo](https://github.com/MartinNguyen-max/Stramin)
+- **[Rift of Fortune](https://rift-of-fortune.mmaxlab.com)**: a random League of Legends draft game. [Repo](https://github.com/MartinNguyen-max/rift-of-fortune)
+- **[Tumblehorde](https://tumblehorde.mmaxlab.com)**: a goofy 3D army battler in the browser. [Repo](https://github.com/MartinNguyen-max/Tumblehorde)
+
 ## Tech stack
 
 | | |
