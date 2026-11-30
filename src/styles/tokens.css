@@ -19,8 +19,8 @@
   --c-live: #7cf29a;
 
   /* Type */
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: var(--font-brand-sans), system-ui, sans-serif;
+  --font-mono: var(--font-brand-mono), ui-monospace, monospace;
   --fs-xs: 0.75rem;
   --fs-sm: 0.875rem;
   --fs-base: 1rem;

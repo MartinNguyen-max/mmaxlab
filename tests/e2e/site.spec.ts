@@ -29,7 +29,7 @@ for (const { path, heading } of pages) {
 test('home lists every project in the overview', async ({ page }) => {
   await page.goto('/');
   const list = page.locator('#projects');
-  await expect(list.getByRole('heading', { level: 3 })).toHaveCount(6);
+  await expect(list.getByRole('heading', { level: 3 })).toHaveCount(7);
   await expect(list.getByRole('list', { name: 'In the lab' }).getByRole('listitem')).toHaveCount(4);
   await expect(list.getByRole('link', { name: 'Stramin', exact: true })).toHaveAttribute(
     'href',
@@ -90,7 +90,7 @@ test.describe('planet game', () => {
     await expect(open).toHaveAttribute('target', '_blank');
 
     const [tab] = await Promise.all([context.waitForEvent('page'), open.click()]);
-    await expect(tab).toHaveURL(/stramin\.vercel\.app/);
+    await expect(tab).toHaveURL(/stramin\.mmaxlab\.com/);
     await expect(page).toHaveURL(/localhost/);
   });
 });

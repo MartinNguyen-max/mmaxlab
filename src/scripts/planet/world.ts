@@ -103,7 +103,7 @@ function noise3(p: Vector3): number {
 }
 
 function fontFamily(): string {
-  const v = getComputedStyle(document.documentElement).getPropertyValue('--font-geist-sans').trim();
+  const v = getComputedStyle(document.documentElement).getPropertyValue('--font-brand-sans').trim();
   return v ? `${v}, system-ui, sans-serif` : 'system-ui, sans-serif';
 }
 

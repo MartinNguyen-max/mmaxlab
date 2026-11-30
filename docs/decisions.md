@@ -25,7 +25,7 @@ Sources: astro.build/blog/astro-7, docs.astro.build/en/guides/upgrade-to/v7, doc
 | Concept    | "Lab" / space-mission feel. Cinematic scroll: wild, high-quality animations, but minimal layout and clear overview. Purpose: showcase skills. |
 | Theme      | **Dark by default**, optional light toggle.                                                                                                   |
 | Accent     | **Warm orange**, with terminal/AI details (monospace accents).                                                                                |
-| Typography | **Geist Sans + Geist Mono**, self-hosted.                                                                                                     |
+| Typography | **Geist Sans + Geist Mono**, self-hosted (replaced 2026-11-30, see below).                                                                    |
 | Animation  | **Astro View Transitions** + CSS scroll-driven animations; a WebGL hero as a lazy island. Everything respects `prefers-reduced-motion`.       |
 | Logo       | Simple custom SVG wordmark + favicon.                                                                                                         |
 
@@ -99,3 +99,9 @@ Sources: astro.build/blog/astro-7, docs.astro.build/en/guides/upgrade-to/v7, doc
 - **Intro:** a meteor streaks in and hits the black hole at 30 % of the launch; camera shake and a warm flare; the hole shatters into ~30 cracked rock pieces (cells with wobbly, shared boundaries, so they fit together) that fly towards the camera while colour gas and debris reveal the far side.
 - **Flight feel:** the background rolls and flies forward to a wandering vanishing point (layers expand at different depths); planets now approach and pass on either side instead of sliding up.
 - **Game:** joystick bottom left (tried the right, Martin preferred the left); a solid white **Exit** button.
+
+## 2026-11-30 · Feedback round 5
+
+- **Impact, more realistic.** The old shatter (even ring sectors with a glowing outline) read as a game sprite. Now: a Voronoi break, denser at the impact point, with noise-warped jagged edges; cracks run out from the point of contact; a blackbody fireball (white → orange → red, then soot) bursts out behind the pieces; the pieces are near-black rock that tumbles in 3D, lit from behind by the fireball, with thin rim light and fresh fracture faces that glow and cool; dust and embers fly out. The hole → rock swap is a near-instant cut hidden by the impact flash, since a cross-fade left a ghost if you stopped scrolling right at it. The timeline (0.30 impact, 0.80 end) is unchanged.
+- **Hero:** "Mission control · Aarhus, DK" kicker removed.
+- **Typography:** Geist Sans + Geist Mono → **Schibsted Grotesk + Martian Mono** (self-hosted via the Astro fonts API). Geist is the default look of AI-generated sites; Schibsted has more character, and Martian Mono's wide, technical shapes suit the space theme. Display tracking loosened a little to fit the wider letters.
