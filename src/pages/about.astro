@@ -75,24 +75,9 @@ const coursework = [
       </h1>
       <div class="bio">
         <p class="reveal" style="--d: 1">
-          I'm a software engineering student at Aarhus University, three and a half years in. I
-          don't limit myself to one kind of software: I build whatever an idea needs, from games to
-          AI tools to products people use every day.
-        </p>
-        <p class="reveal" style="--d: 1.4">
-          Right now most of what I ship runs in the browser, built with TypeScript, React and
-          Next.js. That's where I'm starting, not where I'm stopping. With every project I push into
-          something new and widen what I can build.
-        </p>
-        <p class="reveal" style="--d: 1.8">
-          I use AI heavily, both in how I work and in what I make. Coding agents like Claude Code
-          are part of my daily workflow and take me from idea to working product far faster than I
-          could go alone, and many of my projects put AI to work for their users.
-        </p>
-        <p class="reveal" style="--d: 2.2">
-          M.MaxLab is my workshop. It's where side projects become real products: a training
-          dashboard for triathletes, a 3D army battler, a League of Legends draft game, and a
-          growing list of AI tools that solve everyday problems for Danish businesses.
+          Software engineering student at Aarhus University, three and a half years in. I build
+          whatever an idea needs, from games and AI tools to web apps, and I use AI heavily to get
+          there faster.
         </p>
       </div>
     </header>
@@ -103,7 +88,7 @@ const coursework = [
       </h2>
       <div class="education reveal">
         <p class="degree">Bachelor of Engineering in Software Technology</p>
-        <p class="school">Aarhus University · AU Engineering</p>
+        <p class="school">Aarhus University</p>
         <ul class="tags" aria-label="Coursework">
           {coursework.map((course) => (
             <li>{course}</li>
@@ -116,6 +101,10 @@ const coursework = [
       <h2 id="toolbox-title" class="kicker reveal">
         Toolbox
       </h2>
+      <p class="note reveal">
+        A few examples, not the full list. I work with a lot more and pick up whatever a project
+        needs.
+      </p>
       <dl class="toolbox">
         {toolbox.map((row, i) => (
           <div class="row reveal" style={`--d: ${i * 0.3}`}>
@@ -238,6 +227,7 @@ const coursework = [
     margin: 0;
   }
 
+  .note,
   .contact > p {
     font-size: var(--fs-md);
     color: var(--c-muted);

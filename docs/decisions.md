@@ -115,5 +115,6 @@ Sources: astro.build/blog/astro-7, docs.astro.build/en/guides/upgrade-to/v7, doc
 - **Who:** software engineering student (3.5 years in), not "software developer"; builds whatever an idea needs, not only web apps. Web is the current focus, not the limit.
 - **AI:** says plainly that AI (Claude Code etc.) is central to how Martin works and to what gets built.
 - `SITE.jobTitle` (JSON-LD) is now "Software Engineering Student".
+- **Bio** cut to one short paragraph; the toolbox says it is a sample, not the full list.
 - **Toolbox** widened to the real stack (C#/C++/C/Python, .NET, embedded & systems, games & 3D, DevOps, ways of working), sourced from Martin's applications, coursework and project stacks. Only skills with evidence are listed.
 - **Education** section added: BEng in Software Technology, Aarhus University, with coursework taken from AU's study diagram and transcript (no grades).
