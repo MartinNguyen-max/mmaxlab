@@ -43,14 +43,19 @@ const letters = [...'M.MaxLab'];
   .hero {
     position: relative;
     min-height: 100svh;
+    /* The scroll cue sits in its own row under the content (not absolutely positioned), so it can
+       never overlap the GitHub link, however short the viewport. */
     display: grid;
-    place-items: center;
-    padding-block: calc(var(--header-h) + var(--space-8)) var(--space-24);
+    grid-template-rows: 1fr auto;
+    justify-items: center;
+    gap: var(--space-8);
+    padding-block: calc(var(--header-h) + var(--space-8)) var(--space-8);
     text-align: center;
   }
 
   .hero-inner {
     position: relative;
+    align-self: center;
     display: grid;
     justify-items: center;
     gap: var(--space-6);
@@ -215,10 +220,6 @@ const letters = [...'M.MaxLab'];
   }
 
   .scroll-cue {
-    position: absolute;
-    bottom: var(--space-8);
-    left: 50%;
-    translate: -50% 0;
     display: grid;
     justify-items: center;
     gap: var(--space-3);

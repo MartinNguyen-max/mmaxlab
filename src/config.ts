@@ -4,7 +4,7 @@ export const SITE = {
   description:
     'M.MaxLab is the launchpad for everything MartinNguyen-Max builds: web apps, games and AI experiments.',
   author: 'MartinNguyen-Max',
-  jobTitle: 'Software Developer',
+  jobTitle: 'Software Engineering Student',
   location: 'Aarhus, Denmark',
   githubUser: 'MartinNguyen-Max',
   github: 'https://github.com/MartinNguyen-max',

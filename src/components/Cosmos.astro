@@ -9,7 +9,6 @@
 
 <script>
   import { Cosmos } from '../scripts/cosmos/cosmos';
-  import { updateTelemetry } from '../scripts/telemetry';
 
   const canvas = document.querySelector<HTMLCanvasElement>('canvas.cosmos');
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
@@ -78,7 +77,6 @@
   }
 
   if (cosmos) {
-    cosmos.onFrame = updateTelemetry;
     addEventListener('scroll', onScroll, { passive: true });
     // Only re-measure on real layout changes (width/rotation), not the address bar.
     addEventListener('resize', () => {

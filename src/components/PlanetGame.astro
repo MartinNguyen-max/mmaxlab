@@ -323,8 +323,7 @@ const data = JSON.stringify({ live, lab });
   }
 
   /* <main> is its own stacking context (view transitions), so the game can't simply sit above
-     the site header with z-index; hide the header and HUD while playing instead. */
-  :global(html.planet-playing [data-telemetry]),
+     the site header with z-index; hide the header while playing instead. */
   :global(html.planet-playing .site-header) {
     visibility: hidden;
   }

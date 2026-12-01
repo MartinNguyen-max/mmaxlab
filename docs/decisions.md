@@ -105,3 +105,15 @@ Sources: astro.build/blog/astro-7, docs.astro.build/en/guides/upgrade-to/v7, doc
 - **Impact, more realistic.** The old shatter (even ring sectors with a glowing outline) read as a game sprite. Now: a Voronoi break, denser at the impact point, with noise-warped jagged edges; cracks run out from the point of contact; a blackbody fireball (white → orange → red, then soot) bursts out behind the pieces; the pieces are near-black rock that tumbles in 3D, lit from behind by the fireball, with thin rim light and fresh fracture faces that glow and cool; dust and embers fly out. The hole → rock swap is a near-instant cut hidden by the impact flash, since a cross-fade left a ghost if you stopped scrolling right at it. The timeline (0.30 impact, 0.80 end) is unchanged.
 - **Hero:** "Mission control · Aarhus, DK" kicker removed.
 - **Typography:** Geist Sans + Geist Mono → **Schibsted Grotesk + Martian Mono** (self-hosted via the Astro fonts API). Geist is the default look of AI-generated sites; Schibsted has more character, and Martian Mono's wide, technical shapes suit the space theme. Display tracking loosened a little to fit the wider letters.
+
+## 2026-12-01 · Telemetry HUD removed
+
+- The fixed bottom-left HUD (phase / Vel / Dist / T+) is gone: decorative noise that added nothing. `Telemetry.astro`, `telemetry.ts` and the cosmos `onFrame` hook removed; the footer no longer reserves room for it.
+
+## 2026-12-01 · About rewritten
+
+- **Who:** software engineering student (3.5 years in), not "software developer"; builds whatever an idea needs, not only web apps. Web is the current focus, not the limit.
+- **AI:** says plainly that AI (Claude Code etc.) is central to how Martin works and to what gets built.
+- `SITE.jobTitle` (JSON-LD) is now "Software Engineering Student".
+- **Toolbox** widened to the real stack (C#/C++/C/Python, .NET, embedded & systems, games & 3D, DevOps, ways of working), sourced from Martin's applications, coursework and project stacks. Only skills with evidence are listed.
+- **Education** section added: BEng in Software Technology, Aarhus University, with coursework taken from AU's study diagram and transcript (no grades).

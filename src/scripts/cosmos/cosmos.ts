@@ -60,8 +60,6 @@ export class Cosmos {
   /** Smoothed values actually sent to the GPU. */
   readonly current: CosmosState = { ...this.target };
 
-  onFrame?: (state: CosmosState) => void;
-
   private gl: WebGL2RenderingContext;
   private program: WebGLProgram | null = null;
   private uniforms = {} as Record<UniformName, WebGLUniformLocation | null>;
@@ -214,7 +212,6 @@ export class Cosmos {
     c.boost = lerp(c.boost, t.boost, 1 - Math.exp(-dt / 90));
 
     this.draw();
-    this.onFrame?.(c);
     this.raf = requestAnimationFrame(this.tick);
   };
 

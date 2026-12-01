@@ -26,7 +26,7 @@ try {
   });
   await page.goto(BASE, { waitUntil: 'networkidle' });
   await page.addStyleTag({
-    content: `.site-header, .telemetry, .scroll-cue, .gh-pill, .grain { display: none !important; }`,
+    content: `.site-header, .scroll-cue, .gh-pill, .grain { display: none !important; }`,
   });
   await page.waitForTimeout(4000);
   await page.screenshot({ path: path.resolve('public/og.png') });

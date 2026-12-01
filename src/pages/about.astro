@@ -5,18 +5,65 @@ import { SITE } from '../config';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const toolbox = [
-  { group: 'Languages', items: ['TypeScript', 'JavaScript', 'SQL', 'HTML & CSS'] },
-  { group: 'Frontend', items: ['React', 'Next.js', 'Astro', 'Vite', 'Tailwind CSS'] },
-  { group: 'Backend & data', items: ['Node.js', 'Supabase', 'PostgreSQL', 'Drizzle ORM'] },
-  { group: 'Quality', items: ['Vitest', 'Playwright', 'ESLint', 'Biome'] },
-  { group: 'Platform', items: ['Vercel', 'GitHub Actions', 'PWA'] },
-  { group: 'AI', items: ['LLM APIs', 'RAG', 'Claude Code'] },
+  {
+    group: 'Languages',
+    items: ['TypeScript', 'JavaScript', 'C#', 'C++', 'C', 'Python', 'SQL', 'GLSL', 'HTML & CSS'],
+  },
+  {
+    group: 'Frontend',
+    items: ['React', 'Next.js', 'Astro', 'Vite', 'Tailwind CSS', 'Framer Motion', 'PWA'],
+  },
+  {
+    group: 'Backend & data',
+    items: ['.NET', 'Node.js', 'REST APIs', 'SQL Server', 'PostgreSQL', 'Supabase', 'Drizzle ORM'],
+  },
+  {
+    group: 'Games & 3D',
+    items: ['Three.js', 'WebGL shaders', 'Babylon.js', 'Havok physics', 'Colyseus multiplayer'],
+  },
+  {
+    group: 'Embedded & systems',
+    items: [
+      'Microcontrollers',
+      'Embedded Linux',
+      'Linux kernel modules',
+      'Network programming',
+      'Signal processing',
+    ],
+  },
+  { group: 'AI', items: ['LLM APIs', 'RAG', 'Voice AI', 'AI agents', 'Claude Code'] },
+  {
+    group: 'Quality',
+    items: ['Unit & integration testing', 'Vitest', 'Playwright', 'axe', 'ESLint', 'Biome'],
+  },
+  { group: 'DevOps', items: ['Git', 'GitHub Actions', 'CI/CD', 'Docker', 'Vercel'] },
+  {
+    group: 'Ways of working',
+    items: ['Software design', 'Design patterns', 'Systems engineering', 'Scrum', 'Jira'],
+  },
+];
+
+const coursework = [
+  'Object-oriented programming',
+  'Algorithms & data structures',
+  'Software design',
+  'Software testing',
+  'Front-end development',
+  'Back-end development & databases',
+  'Embedded software',
+  'Hardware abstraction',
+  'Network programming',
+  'Digital signal processing',
+  'Microcontroller systems',
+  'Systems engineering',
+  'IT security',
+  'Linear algebra',
 ];
 ---
 
 <BaseLayout
   title="About"
-  description="MartinNguyen-Max is a software developer in Aarhus, Denmark, building web apps, games and AI tools."
+  description="MartinNguyen-Max is a software engineering student in Aarhus, Denmark, building games, AI tools, web apps and whatever comes next."
 >
   <article class="about container">
     <header class="intro">
@@ -28,17 +75,42 @@ const toolbox = [
       </h1>
       <div class="bio">
         <p class="reveal" style="--d: 1">
-          I'm a software developer based in Aarhus, Denmark. I build web apps with TypeScript, React
-          and Next.js, and I care about the details that make software feel good: speed,
-          accessibility and clean code.
+          I'm a software engineering student at Aarhus University, three and a half years in. I
+          don't limit myself to one kind of software: I build whatever an idea needs, from games to
+          AI tools to products people use every day.
         </p>
         <p class="reveal" style="--d: 1.4">
+          Right now most of what I ship runs in the browser, built with TypeScript, React and
+          Next.js. That's where I'm starting, not where I'm stopping. With every project I push into
+          something new and widen what I can build.
+        </p>
+        <p class="reveal" style="--d: 1.8">
+          I use AI heavily, both in how I work and in what I make. Coding agents like Claude Code
+          are part of my daily workflow and take me from idea to working product far faster than I
+          could go alone, and many of my projects put AI to work for their users.
+        </p>
+        <p class="reveal" style="--d: 2.2">
           M.MaxLab is my workshop. It's where side projects become real products: a training
-          dashboard for triathletes, a League of Legends draft game, and a growing list of AI tools
-          that solve everyday problems for Danish businesses.
+          dashboard for triathletes, a 3D army battler, a League of Legends draft game, and a
+          growing list of AI tools that solve everyday problems for Danish businesses.
         </p>
       </div>
     </header>
+
+    <section class="block" aria-labelledby="education-title">
+      <h2 id="education-title" class="kicker reveal">
+        Education
+      </h2>
+      <div class="education reveal">
+        <p class="degree">Bachelor of Engineering in Software Technology</p>
+        <p class="school">Aarhus University · AU Engineering</p>
+        <ul class="tags" aria-label="Coursework">
+          {coursework.map((course) => (
+            <li>{course}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
 
     <section class="block" aria-labelledby="toolbox-title">
       <h2 id="toolbox-title" class="kicker reveal">
@@ -122,6 +194,21 @@ const toolbox = [
   .block {
     display: grid;
     gap: var(--space-8);
+  }
+
+  .education {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .degree {
+    font-size: var(--fs-md);
+    font-weight: 550;
+  }
+
+  .school {
+    margin-block-end: var(--space-4);
+    color: var(--c-muted);
   }
 
   .toolbox {
