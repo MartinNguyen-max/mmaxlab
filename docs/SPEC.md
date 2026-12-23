@@ -47,7 +47,7 @@ order: 1
 | AI Support Bot (placeholder)        | coming-soon | –                                                   |
 | AI Tender Filter (placeholder)      | coming-soon | –                                                   |
 | AI Answering Service (placeholder)  | coming-soon | –                                                   |
-| Electricity Price App (placeholder) | coming-soon | –                                                   |
+| StrømNu                             | live        | stroemnu.martintn09.workers.dev                     |
 
 **Live previews:** a `pnpm screenshots` script (Playwright) captures each live site's front page into the repo. Astro optimizes them (AVIF/WebP, responsive). No runtime cost, no third-party service.
 
