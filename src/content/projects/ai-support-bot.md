@@ -1,8 +1,10 @@
 ---
-name: AI Support Bot
+name: MartinGPT
 tagline: Danish customer support that never sleeps.
-description: A Danish-speaking support assistant that answers customer questions from a company's own help pages and hands over to a human when needed.
-status: coming-soon
-tech: [AI, RAG]
-order: 1
+description: A Danish AI chatbot for small businesses. It reads your website, answers visitors with links to its sources, and offers to pass the question on when it does not know the answer. Early version, still being built.
+status: live
+url: https://martingpt.mmaxlab.com
+repo: https://github.com/MartinNguyen-max/MartinGPT
+tech: [React, TypeScript, Hono, Neon, Cloudflare Workers AI]
+order: 4
 ---
