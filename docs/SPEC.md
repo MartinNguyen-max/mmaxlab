@@ -44,7 +44,7 @@ order: 1
 | ----------------------------------- | ----------- | --------------------------------------------------- |
 | Stramin                             | live        | stramin.mmaxlab.com                                 |
 | Rift of Fortune                     | live        | rift-of-fortune.mmaxlab.com                         |
-| AI Support Bot (placeholder)        | coming-soon | –                                                   |
+| MartinGPT                           | live        | martingpt.mmaxlab.com                               |
 | AI Tender Filter (placeholder)      | coming-soon | –                                                   |
 | AI Answering Service (placeholder)  | coming-soon | –                                                   |
 | StrømNu                             | live        | stroemnu.martintn09.workers.dev                     |
