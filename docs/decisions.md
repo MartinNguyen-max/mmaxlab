@@ -123,3 +123,7 @@ Sources: astro.build/blog/astro-7, docs.astro.build/en/guides/upgrade-to/v7, doc
 
 - The Electricity Price App placeholder is now **StrømNu**, live at `stroemnu.martintn09.workers.dev`.
 - It stays on Cloudflare (Worker + D1 + per-minute cron), so no `mmaxlab.com` subdomain: that would need Cloudflare to run DNS for the whole domain.
+
+## 2026-12-23 · MartinGPT live
+
+- The AI Support Bot placeholder is now **MartinGPT**, live at `martingpt.mmaxlab.com` and listed before StrømNu.
