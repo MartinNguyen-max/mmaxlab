@@ -118,3 +118,8 @@ Sources: astro.build/blog/astro-7, docs.astro.build/en/guides/upgrade-to/v7, doc
 - **Bio** cut to one short paragraph; the toolbox says it is a sample, not the full list.
 - **Toolbox** widened to the real stack (C#/C++/C/Python, .NET, embedded & systems, games & 3D, DevOps, ways of working), sourced from Martin's applications, coursework and project stacks. Only skills with evidence are listed.
 - **Education** section added: BEng in Software Technology, Aarhus University, with coursework taken from AU's study diagram and transcript (no grades).
+
+## 2026-12-20 · StrømNu live
+
+- The Electricity Price App placeholder is now **StrømNu**, live at `stroemnu.martintn09.workers.dev`.
+- It stays on Cloudflare (Worker + D1 + per-minute cron), so no `mmaxlab.com` subdomain: that would need Cloudflare to run DNS for the whole domain.
