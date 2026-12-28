@@ -23,17 +23,19 @@ Live projects you can open from the site:
 - **[Stramin](https://stramin.mmaxlab.com)**: a training dashboard for triathletes. [Repo](https://github.com/MartinNguyen-max/Stramin)
 - **[Rift of Fortune](https://rift-of-fortune.mmaxlab.com)**: a random League of Legends draft game. [Repo](https://github.com/MartinNguyen-max/rift-of-fortune)
 - **[Tumblehorde](https://tumblehorde.mmaxlab.com)**: a goofy 3D army battler in the browser. [Repo](https://github.com/MartinNguyen-max/Tumblehorde)
+- **[StrømNu](https://stroemnu.martintn09.workers.dev)**: Danish electricity prices hour by hour, with reminders. [Repo](https://github.com/MartinNguyen-max/StroemNu)
+- **[MartinGPT](https://martingpt.mmaxlab.com)**: a chatbot that reads a small business's website and answers its customers. [Repo](https://github.com/MartinNguyen-max/MartinGPT)
 
 ## Tech stack
 
-| | |
-| --- | --- |
-| Framework | [Astro 7](https://astro.build), static output |
-| Language | TypeScript (strict) |
-| Styling | Vanilla CSS with design tokens |
-| Graphics | Raw WebGL2 shader, three.js for the planet game |
-| Tests | Vitest, Playwright + axe |
-| Hosting | Vercel |
+|           |                                                 |
+| --------- | ----------------------------------------------- |
+| Framework | [Astro 7](https://astro.build), static output   |
+| Language  | TypeScript (strict)                             |
+| Styling   | Vanilla CSS with design tokens                  |
+| Graphics  | Raw WebGL2 shader, three.js for the planet game |
+| Tests     | Vitest, Playwright + axe                        |
+| Hosting   | Vercel                                          |
 
 ## Run it locally
 

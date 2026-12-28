@@ -37,4 +37,5 @@ pnpm og             # regenerate public/og.png (after build)
 - `<main>` is a stacking context (view transitions); fixed overlays inside it can't cover the header with z-index.
 - Keep `cssMinify: false` in `astro.config.mjs` (see docs/decisions.md) or scroll animations break.
 - The planet game (`src/scripts/planet/`) loads only on Start and pauses when off-screen. Driving uses `src/lib/sphere.ts` (unit-tested); obstacles only push outwards, so the rover can never get stuck.
+- The cosmos shader is three programs (`SCENES`). Keep each effect inside its `#if SCENE` block, never query a program before `COMPLETION_STATUS_KHR`, and check compile time on Windows (Direct3D) after shader changes: it once froze the page for 25 s.
 - The shader timeline (`src/scripts/cosmos/shader.ts`) and the launch text ranges (`LaunchSequence.astro`) are tuned together. Change both.

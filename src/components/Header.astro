@@ -60,15 +60,13 @@ const links = [
 
   @supports not (animation-timeline: scroll()) {
     .site-header {
-      background: var(--c-glass);
-      backdrop-filter: blur(14px);
+      background: var(--c-bar);
     }
   }
 
   @keyframes header-glass {
     to {
-      background: var(--c-glass);
-      backdrop-filter: blur(14px) saturate(1.4);
+      background: var(--c-bar);
       border-bottom-color: var(--c-line);
     }
   }

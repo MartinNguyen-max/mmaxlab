@@ -30,7 +30,7 @@ test('home lists every project in the overview', async ({ page }) => {
   await page.goto('/');
   const list = page.locator('#projects');
   await expect(list.getByRole('heading', { level: 3 })).toHaveCount(7);
-  await expect(list.getByRole('list', { name: 'In the lab' }).getByRole('listitem')).toHaveCount(4);
+  await expect(list.getByRole('list', { name: 'In the lab' }).getByRole('listitem')).toHaveCount(2);
   await expect(list.getByRole('link', { name: 'Stramin', exact: true })).toHaveAttribute(
     'href',
     /^https:\/\//,
@@ -122,6 +122,20 @@ test('robots.txt and sitemap are served', async ({ request }) => {
   const xml = await sitemap.text();
   expect(xml).toContain('https://mmaxlab.com/about');
   expect(xml).not.toContain('404');
+});
+
+test('the background compiles all its scenes and fades in', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('console', (m) => {
+    if (/Cosmos|WebGL/.test(m.text()) && m.type() !== 'log') problems.push(m.text());
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // one frame per scroll: fast enough on a CPU
+  await page.goto('/');
+  await expect(page.locator('canvas.cosmos')).toHaveAttribute('data-ready', 'true', {
+    timeout: 30_000,
+  });
+  await page.waitForTimeout(3000); // the other scenes compile in the background
+  expect(problems.filter((text) => /shader failed|INVALID_/.test(text))).toEqual([]);
 });
 
 test('client-side navigation keeps the cosmos canvas', async ({ page }) => {

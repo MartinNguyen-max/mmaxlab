@@ -2,6 +2,8 @@
 /**
  * Fixed WebGL background, persisted across page navigations.
  * Pages opt in to the black-hole intro by rendering an element with [data-launch].
+ * Starts after the page has loaded and fades in when its shader is compiled; until then (or if
+ * WebGL fails) the CSS gradient on <html> is the background. Content never waits for it.
  */
 ---
 
@@ -15,13 +17,22 @@
   const finePointer = matchMedia('(pointer: fine)');
 
   let cosmos: Cosmos | undefined;
-  try {
-    if (canvas) cosmos = new Cosmos(canvas, { animate: motion.matches });
-  } catch {
-    document.documentElement.classList.add('no-webgl');
+
+  function createCosmos(): Cosmos | undefined {
+    if (!canvas) return undefined;
+    try {
+      return new Cosmos(canvas, {
+        onReady: () => (canvas.dataset.ready = 'true'),
+        onUnavailable: () => delete canvas.dataset.ready,
+      });
+    } catch {
+      document.documentElement.classList.add('no-webgl');
+      return undefined;
+    }
   }
 
   let launchEnd = 1;
+  let maxScroll = 1;
   let hasLaunch = false;
   let lastWidth = innerWidth;
 
@@ -30,6 +41,7 @@
   const viewportHeight = () => canvas?.clientHeight || innerHeight;
 
   function measure() {
+    maxScroll = Math.max(1, document.documentElement.scrollHeight - viewportHeight());
     const launch = document.querySelector<HTMLElement>('[data-launch]');
     hasLaunch = launch !== null;
     if (launch) {
@@ -48,14 +60,15 @@
     }
   }
 
+  let occluded = false;
   let lastY = scrollY;
   let lastT = performance.now();
 
   function onScroll() {
     if (!cosmos) return;
-    const max = Math.max(1, document.documentElement.scrollHeight - viewportHeight());
+    cosmos.poke();
     cosmos.target.launch = hasLaunch ? Math.min(1, scrollY / launchEnd) : 1;
-    cosmos.target.drift = scrollY / max;
+    cosmos.target.drift = scrollY / maxScroll;
     cosmos.target.after = Math.max(0, scrollY - (hasLaunch ? launchEnd : 0)) / viewportHeight();
     if (!motion.matches) {
       cosmos.renderOnce();
@@ -72,11 +85,12 @@
 
   function onPointer(event: PointerEvent) {
     if (!cosmos || !finePointer.matches) return;
+    cosmos.poke();
     cosmos.target.mouseX = (event.clientX / innerWidth) * 2 - 1;
     cosmos.target.mouseY = -((event.clientY / innerHeight) * 2 - 1);
   }
 
-  if (cosmos) {
+  if (canvas) {
     addEventListener('scroll', onScroll, { passive: true });
     // Only re-measure on real layout changes (width/rotation), not the address bar.
     addEventListener('resize', () => {
@@ -87,24 +101,42 @@
     });
     addEventListener('pointermove', onPointer, { passive: true });
 
-    document.addEventListener('astro:page-load', () => {
+    const enterPage = () => {
+      const first = !cosmos;
+      cosmos ??= createCosmos();
+      if (!cosmos) return;
       lastY = scrollY; // navigation resets scroll; don't count it as velocity
       measure();
       cosmos.target.singularity = hasLaunch ? 1 : 0;
       onScroll();
       // On first load, appear in place instead of easing in from defaults.
-      if (!canvas?.dataset.ready) {
-        cosmos.snap();
-        if (canvas) canvas.dataset.ready = 'true';
-      }
-      if (motion.matches) cosmos.start();
+      if (first) cosmos.snap();
+      cosmos.load();
+      if (motion.matches && !occluded) cosmos.start();
       else cosmos.renderOnce();
+    };
+
+    // Creating a WebGL context can block for a second on a cold GPU. Wait until the page is really
+    // on screen (not just rendered), so visitors never stare at a blank tab.
+    const afterFirstPaint = (run: () => void) => {
+      let done = false;
+      const once = () => {
+        if (done) return;
+        done = true;
+        setTimeout(run, 50);
+      };
+      new PerformanceObserver(once).observe({ type: 'paint', buffered: true });
+      setTimeout(once, 3000); // no paint timing: unsupported or opened in a background tab
+    };
+    document.addEventListener('astro:page-load', () => {
+      if (cosmos) enterPage();
+      else afterFirstPaint(enterPage);
     });
 
     // WebKit (Safari) crashes when a view transition snapshots a live WebGL canvas. Take the
     // canvas out of the page for the few hundred milliseconds of a page transition there.
     const ua = navigator.userAgent;
-    if (canvas && /AppleWebKit/.test(ua) && !/Chrome|Chromium|Edg/.test(ua)) {
+    if (/AppleWebKit/.test(ua) && !/Chrome|Chromium|Edg/.test(ua)) {
       const show = () => canvas.style.removeProperty('display');
       document.addEventListener('astro:before-preparation', () => {
         canvas.style.display = 'none';
@@ -120,8 +152,9 @@
     // The planet game covers the whole screen; no need to draw the sky behind it.
     addEventListener('cosmos:occluded', (event) => {
       if (!(event instanceof CustomEvent)) return;
-      if (event.detail === true) cosmos.stop();
-      else if (motion.matches) cosmos.start();
+      occluded = event.detail === true;
+      if (occluded) cosmos?.stop();
+      else if (motion.matches) cosmos?.start();
     });
 
     // Re-measure after fonts and images settle.
@@ -143,7 +176,7 @@
     height: 100lvh;
     max-width: none;
     opacity: 0;
-    transition: opacity 1.6s var(--ease-out);
+    transition: opacity 1s var(--ease-out);
   }
 
   .cosmos[data-ready] {

@@ -144,7 +144,8 @@ const data = JSON.stringify({ live, lab });
     const label = root?.querySelector('[data-start-label]');
     if (!root || !start || !label || root.dataset.bound) return;
     root.dataset.bound = 'true';
-    if (!document.createElement('canvas').getContext('webgl2')) {
+    // Don't create a context just to test: that blocks the page. mountPlanet handles real failures.
+    if (!('WebGL2RenderingContext' in window)) {
       root.classList.add('no-webgl');
       return;
     }
@@ -265,10 +266,9 @@ const data = JSON.stringify({ live, lab });
   .intro {
     padding: var(--space-1) var(--space-3);
     border-radius: var(--radius-pill);
-    background: rgb(255 255 255 / 0.65);
+    background: rgb(255 255 255 / 0.8);
     color: #10233a;
     font-size: var(--fs-sm);
-    backdrop-filter: blur(8px);
   }
 
   .start {

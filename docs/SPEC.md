@@ -40,14 +40,14 @@ tech: [Next.js, TypeScript]
 order: 1
 ```
 
-| Project                             | Status      | URL                                                 |
-| ----------------------------------- | ----------- | --------------------------------------------------- |
-| Stramin                             | live        | stramin.mmaxlab.com                                 |
-| Rift of Fortune                     | live        | rift-of-fortune.mmaxlab.com                         |
-| MartinGPT                           | live        | martingpt.mmaxlab.com                               |
-| AI Tender Filter (placeholder)      | coming-soon | –                                                   |
-| AI Answering Service (placeholder)  | coming-soon | –                                                   |
-| StrømNu                             | live        | stroemnu.martintn09.workers.dev                     |
+| Project                            | Status      | URL                             |
+| ---------------------------------- | ----------- | ------------------------------- |
+| Stramin                            | live        | stramin.mmaxlab.com             |
+| Rift of Fortune                    | live        | rift-of-fortune.mmaxlab.com     |
+| MartinGPT                          | live        | martingpt.mmaxlab.com           |
+| AI Tender Filter (placeholder)     | coming-soon | –                               |
+| AI Answering Service (placeholder) | coming-soon | –                               |
+| StrømNu                            | live        | stroemnu.martintn09.workers.dev |
 
 **Live previews:** a `pnpm screenshots` script (Playwright) captures each live site's front page into the repo. Astro optimizes them (AVIF/WebP, responsive). No runtime cost, no third-party service.
 

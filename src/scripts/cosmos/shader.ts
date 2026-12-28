@@ -12,7 +12,31 @@
  * The camera rolls and flies forward towards a wandering vanishing point; after the launch, `uAfter`
  * (viewports scrolled past it) keeps that flight going and brings planets past on either side.
  * `uDrift` (whole-page progress) raises a planet horizon at the very end of the page.
+ *
+ * One program with all of this froze Windows browsers for ~25 s while Direct3D compiled it. So:
+ *   - the timeline is split into three programs (`SCENES`); each contains only what its range shows
+ *   - the motion of the rock pieces is worked out on the CPU (pieces.ts)
+ *   - noise reads its lattice values from a texture (noiseTexture.ts) instead of hashing them
+ * Keep the ranges disjoint and the effects inside their `#if SCENE` blocks.
  */
+
+import { MAX_EDGES, PIECES } from './pieces.ts';
+
+/** Order matters: the index is the value of `SCENE` in the shader. */
+export const SCENES = ['hole', 'blast', 'far'] as const;
+export type Scene = (typeof SCENES)[number];
+
+/** `uLaunch` range each scene can draw. The cuts sit just before the impact and after the last debris. */
+export const SCENE_RANGE: Record<Scene, readonly [number, number]> = {
+  hole: [0, 0.2995],
+  blast: [0.2995, 0.8],
+  far: [0.8, 1],
+};
+
+export function sceneAt(launch: number): Scene {
+  if (launch < SCENE_RANGE.hole[1]) return 'hole';
+  return launch < SCENE_RANGE.blast[1] ? 'blast' : 'far';
+}
 
 export const VERTEX_SHADER = /* glsl */ `#version 300 es
 void main() {
@@ -21,8 +45,19 @@ void main() {
   gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
 }`;
 
-export const FRAGMENT_SHADER = /* glsl */ `#version 300 es
+export const fragmentShader = (scene: Scene): string => `#version 300 es
+#define SCENE ${SCENES.indexOf(scene)}
+${FRAGMENT_BODY}`;
+
+const FRAGMENT_BODY = /* glsl */ `
+#define HOLE 0
+#define BLAST 1
+#define FAR 2
 precision highp float;
+precision highp int;
+precision highp sampler2D;
+
+uniform sampler2D uNoise; // each texel holds the hashes of its cell's four corners
 
 uniform vec2 uRes;
 uniform float uTime;
@@ -55,11 +90,9 @@ float noise(vec2 p) {
   vec2 i = floor(p);
   vec2 f = fract(p);
   vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x),
-    mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x),
-    u.y
-  );
+  vec4 k = texelFetch(uNoise, (ivec2(i) + 128) & 255, 0);
+  vec2 m = mix(k.xz, k.yw, u.x);
+  return mix(m.x, m.y, u.y);
 }
 
 float fbm(vec2 p) {
@@ -130,6 +163,7 @@ vec3 warpStreaks(vec2 uv, float t, float warp, float colorful) {
   return col;
 }
 
+#if SCENE == HOLE
 // Matter spiralling into the hole while we approach it.
 vec3 infall(vec2 p, float R, float t) {
   float r = length(p) / R;
@@ -149,6 +183,7 @@ vec3 infall(vec2 p, float R, float t) {
   vec3 tint = mix(vec3(1.0, 0.92, 0.8), vec3(1.0, 0.45, 0.1), fd);
   return tint * on * streak * width * fade;
 }
+#endif
 
 // Distant spiral galaxies, one per (rare) grid cell.
 vec3 galaxies(vec2 p, float t) {
@@ -170,6 +205,7 @@ vec3 galaxies(vec2 p, float t) {
   return (tint * disk * (0.2 + arms * 1.2) + vec3(1.0, 0.93, 0.85) * core * 1.4) * 0.5;
 }
 
+#if SCENE == FAR
 // A lit sphere with banded, slowly rotating clouds and an atmosphere.
 // Composite as col * (1 - cover) + result.
 vec3 planet(vec2 uv, vec2 c, float r, vec3 L, vec3 base1, vec3 base2, vec3 atm, float bands,
@@ -212,6 +248,7 @@ vec4 rings(vec2 uv, vec2 c, float r, out float front) {
   float light = 0.35 + 0.65 * (1.0 - smoothstep(-0.4, 0.6, q.x / 2.3));
   return vec4(tint * light, band * gap * stripes * 0.75);
 }
+#endif
 
 // ---------- the shattering ----------
 // The body breaks along a jittered Voronoi pattern: denser (smaller pieces) around the impact point,
@@ -221,7 +258,8 @@ vec4 rings(vec2 uv, vec2 c, float r, out float front) {
 // The pieces are near-black rock, lit mostly from behind by the fireball, so their edges catch the
 // light while their faces stay dark; fresh fracture faces glow and cool down.
 
-const int NF = 40;
+const int NF = ${PIECES};
+const int MAX_EDGES = ${MAX_EDGES};
 const vec2 IMPACT_DIR = vec2(0.8115, 0.5843); // normalize(1.0, 0.72): where the meteor comes from
 
 // Colour of hot matter: deep red → orange → yellow → white as t goes 0 → 1.
@@ -232,22 +270,11 @@ vec3 blackbody(float t) {
   return mix(c, vec3(1.0, 0.95, 0.86), smoothstep(0.7, 1.0, t));
 }
 
-// Piece centres in units of the body radius. The first 12 cluster around the impact point,
-// the rest follow a jittered golden-angle spiral, so cells are irregular but never degenerate.
-vec2 fragSeed(int i) {
-  float fi = float(i);
-  float h = hash12(vec2(fi, 3.7));
-  float h2 = hash12(vec2(fi, 8.1));
-  if (i < 12) {
-    vec2 sp = IMPACT_DIR * 0.8 + vec2(cos(h * TAU), sin(h * TAU)) * 0.45 * sqrt(h2);
-    float l = length(sp);
-    return sp / max(l, 1e-4) * min(l, 0.93);
-  }
-  float k = fi - 12.0;
-  float r = sqrt((k + 0.5) / 28.0) * 0.95 + (h2 - 0.5) * 0.08;
-  float a = k * 2.39996 + (h - 0.5) * 0.7;
-  return vec2(cos(a), sin(a)) * r;
-}
+#if SCENE == BLAST
+uniform sampler2D uEdges; // per piece, the half-planes that bound its cell: (normal, offset)
+uniform vec2 uSeeds[NF]; // piece centres in the intact body, in units of its radius
+uniform vec4 uPlace[NF]; // where each piece is now: centre, size, squash from tumbling
+uniform vec4 uInverse[NF]; // 2x2 matrix from a screen offset back to the intact body
 
 // Jagged cracks: the cell test runs in a noise-warped space (a function of position only,
 // so neighbouring pieces still agree on their shared edge).
@@ -266,41 +293,22 @@ float relief(vec2 q) {
 vec3 shards(vec2 p, vec2 c0, float R0, float e, float front, float heat, float fire, vec3 env,
             out float cover) {
   cover = 0.0;
-  vec2 seeds[NF];
-  for (int i = 0; i < NF; i++) seeds[i] = fragSeed(i);
-
   float open = smoothstep(0.0, 0.02, e);
   float bestGrow = -1.0;
-  float bCover = 0.0, bEdge = 0.0, bCrack = 0.0, bIdx = 0.0, bNear = 0.0, bSpin = 0.0, bPhi = 0.0;
-  vec2 bQ = vec2(0.0), bQw = vec2(0.0), bEn = vec2(0.0), bNow = vec2(0.0), bSeed = vec2(0.0), bAx = vec2(1.0, 0.0);
+  int best = 0;
+  float bCover = 0.0, bEdge = 0.0, bCrack = 0.0;
+  vec2 bQ = vec2(0.0), bQw = vec2(0.0), bEn = vec2(0.0);
 
   for (int i = 0; i < NF; i++) {
-    float fi = float(i);
-    float h = hash12(vec2(fi, 1.3));
-    float h2 = hash12(vec2(fi, 7.7));
-    float h3 = hash12(vec2(fi, 4.1));
-    vec2 sd = seeds[i];
-    float near = 1.0 - smoothstep(0.0, 1.1, length(sd - IMPACT_DIR * 0.9));
-    // Thrown away from the impact, carrying some of the meteor's momentum.
-    vec2 outw = normalize(sd - IMPACT_DIR * 0.3 + 1e-4);
-    vec2 v = normalize(outw - IMPACT_DIR * 0.45);
-    float fly = e * (0.45 + h * 1.3 + near * 0.7);
-    float grow = 1.0 + e * e * (0.5 + h2 * h2 * 4.5);
-    float spin = e * (h3 - 0.5) * 4.0;
-    float phi = e * (h2 - 0.5) * 8.0; // tumble around an in-plane axis
-    vec2 ax = vec2(cos(h * TAU), sin(h * TAU));
-    float squash = max(abs(cos(phi)), 0.2);
-    vec2 now = c0 + sd * R0 + v * fly + vec2(0.0, -e * e * 0.12 * h3);
-
-    vec2 d = p - now;
+    vec4 place = uPlace[i];
+    float grow = place.z;
+    vec2 d = p - place.xy;
     float bound = R0 * 0.85 * grow;
     if (dot(d, d) > bound * bound || grow <= bestGrow) continue;
 
     // Back to where this point was before the explosion.
-    d = rot(-spin) * d;
-    float al = dot(d, ax);
-    d += ax * (al / squash - al);
-    vec2 qs = sd + d / (grow * R0);
+    vec4 inv = uInverse[i];
+    vec2 qs = uSeeds[i] + inv.xy * d.x + inv.zw * d.y;
     vec2 qw = crackWarp(qs);
     float rq = length(qw);
     vec2 rdir = qw / max(rq, 1e-4);
@@ -310,14 +318,13 @@ vec3 shards(vec2 p, vec2 c0, float R0, float e, float front, float heat, float f
 
     float crackEdge = 1e3;
     vec2 en = rdir;
-    for (int j = 0; j < NF; j++) {
-      if (j == i) continue;
-      vec2 dd = sd - seeds[j];
-      float ld = length(dd);
-      float m = dot(qw - (sd + seeds[j]) * 0.5, dd / ld);
+    for (int j = 0; j < MAX_EDGES; j++) {
+      vec4 side = texelFetch(uEdges, ivec2(j, i), 0);
+      if (side.w < 0.5) break;
+      float m = dot(qw, side.xy) - side.z;
       if (m < crackEdge) {
         crackEdge = m;
-        if (m < rimEdge) en = -dd / ld;
+        if (m < rimEdge) en = -side.xy;
       }
       if (crackEdge < -aa) break;
     }
@@ -327,20 +334,27 @@ vec3 shards(vec2 p, vec2 c0, float R0, float e, float front, float heat, float f
     bestGrow = grow;
     // While the pieces still touch, close the anti-aliasing seam between them.
     bCover = smoothstep(-aa, aa, edge + aa * (1.0 - open));
-    bEdge = edge * grow * R0 * squash;
+    bEdge = edge * grow * R0 * place.w;
     bCrack = crackEdge;
     bQ = qs;
     bQw = qw;
-    bEn = rot(spin) * en;
-    bIdx = fi;
-    bNear = near;
-    bSpin = spin;
-    bPhi = phi;
-    bAx = ax;
-    bNow = now;
-    bSeed = sd;
+    bEn = en;
+    best = i;
   }
   if (bestGrow < 0.0) return vec3(0.0);
+
+  // Traits of the piece we hit; same formulas as in pieces.ts.
+  float bIdx = float(best);
+  float h = hash12(vec2(bIdx, 1.3));
+  float h2 = hash12(vec2(bIdx, 7.7));
+  float h3 = hash12(vec2(bIdx, 4.1));
+  vec2 bSeed = uSeeds[best];
+  vec2 bNow = uPlace[best].xy;
+  float bNear = 1.0 - smoothstep(0.0, 1.1, length(bSeed - IMPACT_DIR * 0.9));
+  float bSpin = e * (h3 - 0.5) * 4.0;
+  float bPhi = e * (h2 - 0.5) * 8.0;
+  vec2 bAx = vec2(cos(h * TAU), sin(h * TAU));
+  bEn = rot(bSpin) * bEn;
 
   // Surface normal: a convex chunk with rocky relief, tumbled and spun into screen space.
   vec2 rq0 = bQ + bIdx * 3.1;
@@ -421,8 +435,10 @@ vec4 debris(vec2 pc, float R0, float k, float heat, float fire) {
   }
   return vec4(emit, alpha);
 }
+#endif
 
 // ---------- the singularity ----------
+#if SCENE == HOLE
 vec3 singularity(vec2 p, float R, float t, out float occlusion) {
   float d = length(p);
   float x = (d - R) / R; // 0 at the event horizon
@@ -471,6 +487,7 @@ vec3 singularity(vec2 p, float R, float t, out float occlusion) {
   col += hot * exp(-abs(x + 0.03) * 140.0) * 0.9;
   return col;
 }
+#endif
 
 void main() {
   vec2 uv0 = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
@@ -561,6 +578,7 @@ void main() {
     col += galaxies(fwd * exp(-depth * 0.3) + uMouse * 0.015, t) * reveal;
   }
 
+#if SCENE == FAR
   // ---------- the far side: planets we fly past ----------
   if (reveal > 0.001) {
     float edge = 0.5 * aspect;
@@ -635,7 +653,9 @@ void main() {
       col = col * (1.0 - cover * fadeC) + pcol * fadeC;
     }
   }
+#endif
 
+#if SCENE != HOLE
   // ---------- the explosion: flowing colour gas, shockwave and debris ----------
   float gasAmt = blast * (1.0 - settle * 0.7) * sing;
   if (gasAmt > 0.001) {
@@ -668,7 +688,9 @@ void main() {
       col += spectrum(hh * 2.3 + fi * 0.4) * spark * sw * step(0.45, hash12(vec2(cell, 9.0 + fi))) * gasAmt * 1.2;
     }
   }
+#endif
 
+#if SCENE == HOLE
   // Matter spiralling into the hole from the first scroll.
   if (infallAmt > 0.001) {
     col += infall(pc, R, t) * infallAmt * 1.2;
@@ -682,7 +704,9 @@ void main() {
     occ *= singFade;
     col = col * (1.0 - occ) + sh * singFade + streaks * occ * 0.85;
   }
+#endif
 
+#if SCENE == BLAST
   // ---------- after the impact ----------
   float age = max(s - IMPACT, 0.0);
   float fire = hit * exp(-age / 0.09);
@@ -721,7 +745,9 @@ void main() {
     vec3 shard = shards(uv, c, R, shatter, front, heat, fire, col, cover);
     col = mix(col, shard, cover * hit);
   }
+#endif
 
+#if SCENE == HOLE
   // The meteor: comes in from the top right, speeding up, with a burning tail.
   float meteorAmt = smoothstep(0.04, 0.09, s) * (1.0 - hit) * sing;
   if (meteorAmt > 0.001) {
@@ -743,6 +769,7 @@ void main() {
     mcol += vec3(1.0, 0.5, 0.15) * exp(-length(dm) * 9.0) * 0.3 * (0.3 + mt);
     col += mcol * meteorAmt;
   }
+#endif
 
   // Impact flash at the point of contact: a hot core and a wide warm glow, gone within a moment.
   float flare = exp(-pow((s - IMPACT - 0.004) / 0.016, 2.0)) * sing;

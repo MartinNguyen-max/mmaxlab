@@ -127,3 +127,18 @@ Sources: astro.build/blog/astro-7, docs.astro.build/en/guides/upgrade-to/v7, doc
 ## 2026-12-23 · MartinGPT live
 
 - The AI Support Bot placeholder is now **MartinGPT**, live at `martingpt.mmaxlab.com` and listed before StrømNu.
+
+## 2026-12-29 · Performance
+
+The page froze for ~25 s on Windows with an integrated AMD GPU and sometimes took the browser down. Cause: Direct3D compiling one huge background shader, synchronously. Downloads were never the problem (~240 KB).
+
+| Change                                                                                                               | Why                                                                                                                       |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Shader split into three scenes (`hole`, `blast`, `far`), noise read from a small texture                             | Compiles in ~1 s for the first scene instead of ~24 s; the other two follow together in the background. Looks the same.   |
+| Compiled without blocking (`KHR_parallel_shader_compile`), after first paint                                         | Text shows at once and the background fades in. That is why there is **no loading screen**: there is nothing to wait for. |
+| Rock pieces are placed on the CPU, and each is tested only against its real neighbours (`pieces.ts`)                 | The explosion draws ~3× faster.                                                                                           |
+| 30 fps when idle, 1.0 MP pixel budget (was 1.4), quality tracked per scene                                           | Less heat and battery use; one heavy scene no longer blurs the others.                                                    |
+| The background gives up (CSS gradient stays) after a second lost GPU context, or below ~12 fps at the lowest quality | Better a plain page than a crashed browser.                                                                               |
+| No `filter: blur`, `backdrop-filter` or blend modes on top of the background                                         | Each one was recomputed every time the canvas redrew. The shader has its own grain.                                       |
+
+- **Screenshots** can click their way into a site first (`PREPARE` in `scripts/screenshots.ts`): StrømNu shows real prices, MartinGPT the chat.
